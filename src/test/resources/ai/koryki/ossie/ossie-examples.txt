@@ -12,3 +12,6 @@ c_first_name || ' ' || c_last_name
 id
 name
 year
+a || b + c
+a + b || c * d
+-a || b

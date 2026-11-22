@@ -31,7 +31,7 @@ options { caseInsensitive = true; }
 //
 // Deviations from the precedence list in the spec, which puts NOT above * and /: NOT sits between
 // the predicates and AND, as in ANSI SQL -- otherwise `NOT a = b` would mean `(NOT a) = b`.
-// `||` is parsed at the level of + and -.
+// `||` binds looser than + and - (as in PostgreSQL): `a || b + c` means `a || (b + c)`.
 
 expression
  : expr EOF
@@ -52,12 +52,13 @@ expr
  | expr OR expr                                                                  # orExpr
 ;
 
-// Arithmetic and concatenation, tightest binding first.
+// Arithmetic, then concatenation, tightest binding first.
 valueExpr
  : primary                                                                       # primaryValue
  | op=(PLUS | MINUS) valueExpr                                                   # unaryValue
  | valueExpr op=(STAR | SLASH | PERCENT) valueExpr                               # multiplicativeValue
- | valueExpr op=(PLUS | MINUS | CONCAT) valueExpr                                # additiveValue
+ | valueExpr op=(PLUS | MINUS) valueExpr                                         # additiveValue
+ | valueExpr CONCAT valueExpr                                                    # concatValue
 ;
 
 primary

@@ -43,7 +43,7 @@ specification.
   `over`, …) stay usable as column names.
 * **Precedence follows ANSI SQL**, with two deliberate departures from the list in the
   specification: `NOT` binds looser than comparisons (the spec lists it above `*`, which would
-  make `NOT a = b` mean `(NOT a) = b`), and `||` binds like `+`. Operands of comparisons and
+  make `NOT a = b` mean `(NOT a) = b`), and `||` binds looser than `+` and `-`. Operands of comparisons and
   predicates are arithmetic expressions, so `a = b = c` needs parentheses. These points are worth
   settling in the specification itself.
 * **Not enforced by the grammar:** the 128-character identifier limit, identifier normalisation

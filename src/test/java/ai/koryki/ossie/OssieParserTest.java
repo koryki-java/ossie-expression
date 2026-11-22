@@ -103,6 +103,13 @@ class OssieParserTest {
     }
 
     @Test
+    void concatenationBindsLooserThanAddition() {
+        var value = assertInstanceOf(ossieParser.ValueOnlyExprContext.class, parse("a || b + c"));
+        var concat = assertInstanceOf(ossieParser.ConcatValueContext.class, value.valueExpr());
+        assertInstanceOf(ossieParser.AdditiveValueContext.class, concat.valueExpr(1));
+    }
+
+    @Test
     void notBindsLooserThanComparison() {
         var not = assertInstanceOf(ossieParser.NotExprContext.class, parse("NOT a = b"));
         assertInstanceOf(ossieParser.ComparisonExprContext.class, not.expr());
