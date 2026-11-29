@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.antlr)
     alias(libs.plugins.spotless)
     id 'java-library'
+    id 'maven-publish'
 }
 
 description = 'The ossie expression grammar and the ANTLR lexer and parser generated from it.'
@@ -10,7 +11,11 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
+    withSourcesJar()
+    withJavadocJar()
 }
+
+base.archivesName = 'koryki-ossie-expression'
 
 dependencies {
     antlr libs.antlr4
@@ -40,5 +45,46 @@ spotless {
     java {
         target 'src/**/*.java'
         googleJavaFormat(libs.versions.google.java.format.get()).aosp()
+    }
+}
+
+// the grammar is both an ANTLR source and a resource, so the sources jar sees it twice
+tasks.named('sourcesJar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:-missing', '-quiet')
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            artifactId = 'koryki-ossie-expression'
+            pom {
+                name = 'koryki-ossie-expression'
+                description = project.description
+                url = 'https://github.com/koryki-java/ossie-expression'
+                licenses {
+                    license {
+                        name = 'The Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'j0hannesz'
+                        name = 'Johannes Zemlin'
+                        email = 'johannes.zemlin@mailbox.org'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:https://github.com/koryki-java/ossie-expression.git'
+                    developerConnection = 'scm:git:git@github.com:koryki-java/ossie-expression.git'
+                    url = 'https://github.com/koryki-java/ossie-expression'
+                }
+            }
+        }
     }
 }
